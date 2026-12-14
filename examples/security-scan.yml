@@ -1,0 +1,28 @@
+name: Security scan
+
+on:
+  schedule:
+    - cron: "0 7 * * 1" # Mondays 07:00 UTC
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Least privilege. The scan reads code and manages issues. It cannot push or merge.
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Replace <sha> with a commit of thepks/security-standards that you have reviewed.
+      - uses: thepks/security-standards@<sha> # vX.Y.Z
+        with:
+          # Pull requests only report. Scheduled and main runs open and close issues.
+          mode: ${{ github.event_name == 'pull_request' && 'report' || 'issues' }}

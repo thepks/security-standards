@@ -1,0 +1,11 @@
+# Accepted security findings for this repo. Every entry needs all six fields.
+# Entries stop working on the expiry date, so the finding comes back for review.
+# Changes need CODEOWNERS review. Scope must be a file or directory, never the whole repo.
+exceptions: []
+# exceptions:
+#   - tool: checkov            # trivy or checkov
+#     id: CKV_AWS_144          # check ID or CVE ID
+#     scope: infra/receipts.tf # file, directory or glob
+#     reason: Cross-region replication is not needed for receipts.
+#     approver: graham
+#     expires: 2027-03-01

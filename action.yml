@@ -1,0 +1,80 @@
+name: Security scan
+description: >
+  Runs Trivy and Checkov on the checked-out repository, applies the repo's
+  .security/exceptions.yml, and opens, updates and closes GitHub issues for
+  the findings.
+author: thepks
+
+inputs:
+  mode:
+    description: "issues = create/close issues. report = write a job summary only (use on pull requests)."
+    default: report
+  exceptions-file:
+    description: Path to the repo's exceptions file.
+    default: .security/exceptions.yml
+  fail-severity:
+    description: "In report mode, fail the job at or above this severity (CRITICAL, HIGH, MEDIUM, LOW). Empty means never fail."
+    default: ""
+  skip-dirs:
+    description: Comma-separated directories both tools skip.
+    default: node_modules,dist,backups,.git
+  token:
+    description: Token used to manage issues. Needs issues write.
+    default: ${{ github.token }}
+
+runs:
+  using: composite
+  steps:
+    - name: Set up Python
+      uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+      with:
+        python-version: "3.12"
+
+    - name: Install Checkov
+      shell: bash
+      run: |
+        python -m venv "$RUNNER_TEMP/scan-venv"
+        "$RUNNER_TEMP/scan-venv/bin/pip" install --quiet "checkov==3.4.15"
+
+    - name: Trivy scan
+      uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+      with:
+        scan-type: fs
+        scan-ref: .
+        scanners: vuln,secret,misconfig
+        format: json
+        output: ${{ runner.temp }}/trivy.json
+        skip-dirs: ${{ inputs.skip-dirs }}
+        exit-code: "0"
+
+    - name: Checkov scan
+      shell: bash
+      env:
+        SKIP_DIRS: ${{ inputs.skip-dirs }}
+      run: |
+        skip_args=()
+        IFS=',' read -ra dirs <<< "$SKIP_DIRS"
+        for d in "${dirs[@]}"; do skip_args+=(--skip-path "$d"); done
+        "$RUNNER_TEMP/scan-venv/bin/checkov" -d . \
+          --framework terraform github_actions \
+          --output json --output-file-path "$RUNNER_TEMP" \
+          "${skip_args[@]}" --soft-fail --quiet || true
+        # Checkov writes results_json.json. A missing file means nothing to scan.
+        if [ ! -f "$RUNNER_TEMP/results_json.json" ]; then echo '[]' > "$RUNNER_TEMP/results_json.json"; fi
+
+    - name: Report findings
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.token }}
+        MODE: ${{ inputs.mode }}
+        EXCEPTIONS: ${{ inputs.exceptions-file }}
+        FAIL_SEVERITY: ${{ inputs.fail-severity }}
+        REPO: ${{ github.repository }}
+      run: |
+        "$RUNNER_TEMP/scan-venv/bin/python" "${{ github.action_path }}/scripts/report.py" \
+          --trivy "$RUNNER_TEMP/trivy.json" \
+          --checkov "$RUNNER_TEMP/results_json.json" \
+          --exceptions "$EXCEPTIONS" \
+          --repo "$REPO" \
+          --mode "$MODE" \
+          --fail-severity "$FAIL_SEVERITY"

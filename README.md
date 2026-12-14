@@ -1,0 +1,59 @@
+# security-standards
+
+A shared security scan for thepks repos. It runs Trivy (dependencies, secrets,
+misconfigurations) and Checkov (Terraform, GitHub Actions workflows), then
+opens one GitHub issue per finding. An issue closes itself when a later scan
+no longer finds the problem.
+
+This repo is public. Keep it generic: no account IDs, ARNs, domain names or
+secrets. Each repo's own exceptions stay in that repo.
+
+## Use it in a repo
+
+1. Copy `examples/security-scan.yml` to `.github/workflows/security-scan.yml`.
+2. Replace `<sha>` with a reviewed commit of this repo. Never use `@main`.
+3. Copy `examples/exceptions.yml` to `.security/exceptions.yml`.
+4. Add `/.security/ @thepks` and `/.github/workflows/ @thepks` to CODEOWNERS.
+
+Pull requests only report to the job summary. Scheduled and `main` runs
+manage issues. Issues carry the labels `security-scan` and `severity:<level>`.
+Dependency findings are grouped into one issue per package per file.
+
+## Exceptions
+
+Add an entry to `.security/exceptions.yml` in a PR:
+
+```yaml
+exceptions:
+  - tool: checkov
+    id: CKV_AWS_144
+    scope: infra/receipts.tf
+    reason: Cross-region replication is not needed for receipts.
+    approver: graham
+    expires: 2027-03-01
+```
+
+- All six fields are required. The job fails if one is missing.
+- `scope` is a file, directory or glob. A whole-repo scope is rejected.
+- After `expires` the entry stops working and the issue reopens. A warning
+  appears 14 days before.
+- If the same exception is needed in several repos, change the standard here.
+
+## Updating the standard
+
+Callers pin a commit SHA. A change here reaches a repo only when someone
+merges a PR that bumps that SHA. Third-party actions inside `action.yml` are
+also pinned by SHA, and Dependabot proposes updates.
+
+## Protecting this repo
+
+`main` needs a PR and a review, blocks force pushes and deletion, and applies
+to admins. CODEOWNERS covers everything. Secret scanning with push protection
+is on. The repo holds no secrets.
+
+## Development
+
+```
+pip install -r requirements-dev.txt
+python -m unittest discover -s tests -v
+```
