@@ -213,7 +213,7 @@ def ensure_labels(repo: str, severities) -> None:
                        capture_output=True, text=True)
 
 
-def sync_issues(repo: str, findings, scanned_tools) -> None:
+def sync_issues(repo: str, findings, scanned_tools, max_new: int = 20) -> None:
     existing = json.loads(gh("issue", "list", "--repo", repo, "--label", LABEL, "--state", "all",
                              "--limit", "1000", "--json", "number,state,body,title"))
     by_marker = {}
@@ -224,11 +224,15 @@ def sync_issues(repo: str, findings, scanned_tools) -> None:
             by_marker[body[start:body.find("-->", start) + 3]] = i
     ensure_labels(repo, {f.severity for f in findings})
     current = set()
+    opened = 0
     for f in findings:
         m = marker(f)
         current.add(m)
         issue = by_marker.get(m)
         if issue is None:
+            if opened >= max_new:
+                continue  # findings are sorted by severity; the rest wait for the next run
+            opened += 1
             labels = f"{LABEL},severity:{f.severity.lower()}"
             gh("issue", "create", "--repo", repo, "--title", issue_title(f),
                "--body", issue_body(f), "--label", labels)
@@ -268,6 +272,7 @@ def main(argv=None) -> int:
     p.add_argument("--repo", required=True)
     p.add_argument("--mode", choices=["issues", "report"], default="report")
     p.add_argument("--fail-severity", default="")
+    p.add_argument("--max-new-issues", type=int, default=20)
     a = p.parse_args(argv)
 
     active, problems = load_exceptions(a.exceptions, dt.date.today())
@@ -288,7 +293,7 @@ def main(argv=None) -> int:
     write_summary(kept, suppressed)
 
     if a.mode == "issues":
-        sync_issues(a.repo, kept, set(TOOLS))
+        sync_issues(a.repo, kept, set(TOOLS), a.max_new_issues)
         return 0
     if a.fail_severity:
         limit = SEVERITIES.index(norm_sev(a.fail_severity))
