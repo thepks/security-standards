@@ -18,6 +18,9 @@ inputs:
   skip-dirs:
     description: Comma-separated directories both tools skip.
     default: node_modules,dist,backups,.git
+  max-new-issues:
+    description: Most new issues one run may open, highest severity first. The rest wait for the next run.
+    default: "20"
   token:
     description: Token used to manage issues. Needs issues write.
     default: ${{ github.token }}
@@ -69,6 +72,7 @@ runs:
         MODE: ${{ inputs.mode }}
         EXCEPTIONS: ${{ inputs.exceptions-file }}
         FAIL_SEVERITY: ${{ inputs.fail-severity }}
+        MAX_NEW: ${{ inputs.max-new-issues }}
         REPO: ${{ github.repository }}
       run: |
         "$RUNNER_TEMP/scan-venv/bin/python" "${{ github.action_path }}/scripts/report.py" \
@@ -77,4 +81,5 @@ runs:
           --exceptions "$EXCEPTIONS" \
           --repo "$REPO" \
           --mode "$MODE" \
-          --fail-severity "$FAIL_SEVERITY"
+          --fail-severity "$FAIL_SEVERITY" \
+          --max-new-issues "$MAX_NEW"
