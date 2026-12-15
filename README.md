@@ -45,6 +45,27 @@ Callers pin a commit SHA. A change here reaches a repo only when someone
 merges a PR that bumps that SHA. Third-party actions inside `action.yml` are
 also pinned by SHA, and Dependabot proposes updates.
 
+## Releasing
+
+A merge to `main` changes nothing for callers. To release a change:
+
+1. Merge the change to `main` through a PR.
+2. Tag the merge commit with a clean semver tag, for example `v0.1.2`, and
+   push the tag. Do not use pre-release suffixes such as `-rc1`.
+3. Create a GitHub Release from the tag and write what changed and whether
+   callers need to do anything. Dependabot shows these notes in its PR.
+4. Wait for Dependabot. Each caller has a `github-actions` entry in its
+   `dependabot.yml`, so within a week it opens a PR that moves the pinned SHA
+   to the new tag and updates the `# vX.Y.Z` comment. For an immediate check,
+   use Insights, Dependency graph, Dependabot in the caller repo.
+5. Read the scan summary on that PR, then merge it in each caller.
+
+Current callers: `thepks/twolog` and `thepks/momanddbank`. A new caller needs
+the `github-actions` Dependabot entry for step 4 to work.
+
+Changes that only touch `tests/`, `requirements-dev.txt` or this README do not
+need a tag.
+
 ## Protecting this repo
 
 `main` needs a PR and a review, blocks force pushes and deletion, and applies
