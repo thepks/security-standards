@@ -52,8 +52,10 @@ A merge to `main` changes nothing for callers. To release a change:
 1. Merge the change to `main` through a PR.
 2. Tag the merge commit with a clean semver tag, for example `v0.1.2`, and
    push the tag. Do not use pre-release suffixes such as `-rc1`.
-3. Create a GitHub Release from the tag and write what changed and whether
-   callers need to do anything. Dependabot shows these notes in its PR.
+3. The `Release` workflow creates the GitHub Release for the tag, with notes
+   generated from the merged PR titles. Dependabot shows these notes in its
+   PR. To add a line about what callers must do, edit the release afterwards
+   (`gh release edit v0.1.2 --notes-file notes.md`).
 4. Wait for Dependabot. Each caller has a `github-actions` entry in its
    `dependabot.yml`, so within a week it opens a PR that moves the pinned SHA
    to the new tag and updates the `# vX.Y.Z` comment. For an immediate check,
