@@ -1,0 +1,15 @@
+{
+  "check_type": "terraform",
+  "results": {
+    "failed_checks": [
+      {
+        "check_id": "CKV_AWS_20",
+        "check_name": "S3 Bucket has an ACL defined which allows public READ access.",
+        "file_path": "/main.tf",
+        "file_line_range": [3, 6],
+        "resource": "aws_s3_bucket.known_bad",
+        "guideline": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/s3-policies/s3-1-acl-read-permissions-everyone"
+      }
+    ]
+  }
+}

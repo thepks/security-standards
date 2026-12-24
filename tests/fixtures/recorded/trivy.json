@@ -1,0 +1,49 @@
+{
+  "SchemaVersion": 2,
+  "ArtifactName": "tests/fixtures/known-bad",
+  "Results": [
+    {
+      "Target": "requirements.txt",
+      "Class": "lang-pkgs",
+      "Type": "pip",
+      "Vulnerabilities": [
+        {
+          "VulnerabilityID": "CVE-2020-14343",
+          "PkgName": "pyyaml",
+          "InstalledVersion": "5.3",
+          "FixedVersion": "5.4",
+          "Severity": "CRITICAL",
+          "Title": "PyYAML: incomplete fix for CVE-2020-1747"
+        }
+      ]
+    },
+    {
+      "Target": "main.tf",
+      "Class": "config",
+      "Type": "terraform",
+      "Misconfigurations": [
+        {
+          "ID": "AVD-AWS-0086",
+          "Title": "S3 Access block should block public ACL",
+          "Message": "No public access block so not blocking public acls",
+          "Resolution": "Enable blocking any PUT calls with a public ACL specified",
+          "Severity": "HIGH",
+          "CauseMetadata": {"Resource": "aws_s3_bucket.known_bad"}
+        }
+      ]
+    },
+    {
+      "Target": "config.txt",
+      "Class": "secret",
+      "Secrets": [
+        {
+          "RuleID": "generic-api-key",
+          "Title": "Generic API key",
+          "Severity": "HIGH",
+          "StartLine": 2,
+          "Match": "api_key = \"FAKE-TEST-ONLY-NOT-A-REAL-KEY-0000\""
+        }
+      ]
+    }
+  ]
+}
