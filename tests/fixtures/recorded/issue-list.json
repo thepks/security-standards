@@ -1,0 +1,20 @@
+[
+  {
+    "number": 1,
+    "state": "OPEN",
+    "title": "[trivy] pkg:pyyaml: Vulnerable dependency pyyaml (requirements.txt)",
+    "body": "<!-- security-scan:0ad3e67fd310 -->\n**Tool:** trivy\n**Severity:** CRITICAL\n"
+  },
+  {
+    "number": 2,
+    "state": "CLOSED",
+    "title": "[trivy] AVD-AWS-0086: S3 Access block should block public ACL (main.tf)",
+    "body": "<!-- security-scan:ec7bcf21ef61 -->\n**Tool:** trivy\n**Severity:** HIGH\n"
+  },
+  {
+    "number": 3,
+    "state": "OPEN",
+    "title": "[trivy] pkg:gone: Vulnerable dependency gone (requirements.txt)",
+    "body": "<!-- security-scan:41c0cf15e846 -->\n**Tool:** trivy\n**Severity:** HIGH\n"
+  }
+]

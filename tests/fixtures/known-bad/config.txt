@@ -1,0 +1,2 @@
+# Known-bad fixture. The value below is FAKE and unusable.
+api_key = "FAKE-TEST-ONLY-NOT-A-REAL-KEY-0000"
