@@ -37,7 +37,7 @@ runs:
       shell: bash
       run: |
         python -m venv "$RUNNER_TEMP/scan-venv"
-        "$RUNNER_TEMP/scan-venv/bin/pip" install --quiet "checkov==3.4.15"
+        "$RUNNER_TEMP/scan-venv/bin/pip" install --quiet -r "${{ github.action_path }}/requirements-scan.txt"
 
     - name: Trivy scan
       uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
